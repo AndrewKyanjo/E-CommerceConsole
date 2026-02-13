@@ -25,6 +25,8 @@ public class Main {
             int choice = readInt(1, 6);
             switch (choice) {
                 case 1 -> listProducts();
+                case 2 -> addToCart();
+                case 3 -> viewCart();
                 case 6 -> {
                     System.out.println("Thank you for shopping with us!");
                     return;
@@ -48,6 +50,37 @@ public class Main {
             System.out.println("5. View Orders");
             System.out.println("6. Exit");
             System.out.print("Choose an option: ");
+        }
+
+        private static void addToCart() {
+            listProducts();
+            System.out.print("Enter product ID to add: ");
+            String id = scanner.next().toUpperCase();
+            Product product = inventory.getProduct(id);
+            if (product == null) {
+                System.out.println("Product not found.");
+                return;
+            }
+            System.out.print("Enter quantity: ");
+            int qty = readInt(1, Integer.MAX_VALUE);
+            if (qty > product.getStockQuantity()) {
+                System.out.println("Only " + product.getStockQuantity() + " in stock.");
+                return;
+            }
+            cart.addProduct(product, qty);
+            System.out.println(qty + " x " + product.getName() + " added to cart.");
+        }
+
+        private static void viewCart() {
+            if (cart.isEmpty()) {
+                System.out.println("Cart is empty.");
+                return;
+            }
+            System.out.println("\n--- Cart Contents ---");
+            cart.getItems().forEach(item -> System.out.println(item.getQuantity() + " x " +
+                    item.getProduct().getName() + " @ $" + item.getProduct().getPrice() +
+                    " = $" + item.getProduct().getPrice().multiply(BigDecimal.valueOf(item.getQuantity()))));
+            System.out.println("Total: $" + cart.calculateTotal());
         }
 
 
